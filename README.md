@@ -4,6 +4,14 @@
 
 A Christmas game about two numbers. Made for Ege, HKU CSA Coding Secret Santa 2026.
 
+## Trailer
+
+[![Watch the trailer (2:02)](media/trailer-poster.jpg)](https://rohanasrani3.github.io/santas-six-seven/media/trailer.mp4)
+
+**🎬 [Watch the trailer](https://rohanasrani3.github.io/santas-six-seven/media/trailer.mp4)** (2:02, sound on). Or open [`media/trailer.mp4`](media/trailer.mp4) in the repo.
+
+It's all real gameplay, an unpaid elf, and a narrator who takes this far more seriously than it deserves.
+
 ## Controls
 
 | Input | Does |
