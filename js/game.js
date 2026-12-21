@@ -609,7 +609,7 @@
     shades = 1; shadesDrop = 1;
   }
   function closeCard() {
-    if (state !== 'card' || performance.now() - stateAt < 800) return;
+    if (state !== 'card' || performance.now() - stateAt < 2200) return;
     setState('playing');
     S.ui.hideCard();
     audio.duck(1);

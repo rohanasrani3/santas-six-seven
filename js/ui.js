@@ -66,9 +66,13 @@
     refreshCam();
   }
   function showPlaying() { hideScreens(); closeModal(); }
+  const cardEl = $('#card');
+  cardEl.querySelector('.card-cover').addEventListener('pointerdown', (e) => { e.stopPropagation(); cardEl.classList.add('opened'); audio.sfx('whoosh'); });
   function showCard() {
+    cardEl.classList.remove('opened');
+    setTimeout(() => { if (S.game.state === 'card') audio.sfx('whoosh'); }, 1300);
     show(el.card);
-    setTimeout(() => { if (S.game.state === 'card') el.keepGoing.focus({ preventScroll: true }); }, 700);
+    setTimeout(() => { if (S.game.state === 'card') el.keepGoing.focus({ preventScroll: true }); }, 2300);
   }
   function hideCard() { hide(el.card); el.keepGoing.blur(); }
   function showPause() { show(el.paused); refreshCam(); }
