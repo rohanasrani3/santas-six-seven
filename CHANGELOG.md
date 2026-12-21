@@ -2,6 +2,14 @@
 
 All notable changes to Santa's Six-Seven. All of them were notable. That was the problem.
 
+## v6.7.67
+- Added Jeff. Jeff did not consent.
+- Added music. It's Jingle Bells. It's always Jingle Bells.
+- Added hand control. You can now do the motion at your computer. We are so sorry.
+- Added hearts, because you kept dying.
+- Added brainrot. Lobotomy mode is optional. It was not optional for us.
+- Added achievements, so the suffering can be tracked.
+
 ## v6.7.0
 - Removed every number except two.
 - Arrow keys deprecated. Arrow keys were never supported.

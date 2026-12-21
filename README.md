@@ -6,23 +6,34 @@ A Christmas game about two numbers. Made for Ege, HKU CSA Coding Secret Santa 20
 
 ## Controls
 
-| Key | Does |
+| Input | Does |
 |---|---|
 | `6` | up |
 | `7` | down |
-| `M` | mute (the game talks. you were warned.) |
+| `P` / `Esc` | pause |
+| `M` | mute |
+| 📷 hand control | palms up: left hand higher = up, right hand higher = down |
 
-On a phone, use the big **6** and **7** buttons.
+On a phone, hold the big **6** and **7** buttons.
 
-Collect 🎁, grab the golden **67**, avoid chimneys and birds. Reach 67 for a surprise.
+Collect 🎁 for combos, grab the golden **67**, pick up power-ups (🧲 🛡️ ❤️ 🌀), dodge chimneys and birds. Reach 67 for a surprise. Jeff the elf will be commenting the whole time. Jeff is tired.
+
+**Settings** has music and sound volume, the "six seven" voice, difficulty (chill / normal / sweaty) and a brainrot level (touch grass / brainrot / lobotomy), plus a switch for flashing and zoom effects.
+
+## Hand control
+
+Optional. Uses [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker), loaded from a CDN only when you switch it on. The video is processed in your browser and never leaves your device. Needs https (GitHub Pages is fine) or localhost.
 
 ## Run locally
 
-No build step. Open `index.html`, or:
+No build step, no dependencies. Serve the folder:
 
 ```sh
-npx serve .
+python -m http.server 8000
+# then open http://localhost:8000
 ```
+
+All music and sound effects are synthesized in the browser (the two melodies are Jingle Bells and Silent Night, both public domain).
 
 ---
 
