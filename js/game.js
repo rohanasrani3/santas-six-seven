@@ -13,9 +13,9 @@
   const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
 
   const DIFF = {
-    chill: { base: 185, ramp: 3, cap: 335, gapLo: 480, gapHi: 650, gapMin: 0.74, hearts: 5, airBase: 0.2, airRamp: 200, shrink: 6 },
-    normal: { base: 210, ramp: 4.5, cap: 405, gapLo: 430, gapHi: 590, gapMin: 0.7, hearts: 3, airBase: 0.24, airRamp: 150, shrink: 3 },
-    sweaty: { base: 245, ramp: 7, cap: 500, gapLo: 380, gapHi: 540, gapMin: 0.64, hearts: 1, airBase: 0.26, airRamp: 120, shrink: 0 },
+    chill: { base: 200, ramp: 3.6, cap: 370, gapLo: 440, gapHi: 600, gapMin: 0.72, hearts: 4, airBase: 0.24, airRamp: 170, shrink: 5 },
+    normal: { base: 225, ramp: 5, cap: 430, gapLo: 405, gapHi: 560, gapMin: 0.68, hearts: 3, airBase: 0.27, airRamp: 135, shrink: 2 },
+    sweaty: { base: 260, ramp: 7.5, cap: 520, gapLo: 360, gapHi: 515, gapMin: 0.62, hearts: 1, airBase: 0.3, airRamp: 110, shrink: 0 },
   };
   const POWERS = {
     magnet: { icon: '🧲', dur: 7, color: '#ff6b6b' },

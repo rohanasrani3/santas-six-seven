@@ -2,6 +2,11 @@
 
 All notable changes to Santa's Six-Seven. All of them were notable. That was the problem.
 
+## v6.7.67.2
+- Made the game a bit harder. Santa flies faster, the chimneys stand closer together, and the birds turn up earlier.
+- Chill mode now has 4 hearts. The fifth one is in a better place.
+- Jeff was not consulted.
+
 ## v6.7.67.1
 - Jeff now has arms. He mostly uses them to facepalm.
 - Jeff falls asleep if you ignore him. This is not a bug. This is a cry for help.
