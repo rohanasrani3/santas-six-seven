@@ -2,6 +2,14 @@
 
 All notable changes to Santa's Six-Seven. All of them were notable. That was the problem.
 
+## v6.7.67.1
+- Jeff now has arms. He mostly uses them to facepalm.
+- Jeff falls asleep if you ignore him. This is not a bug. This is a cry for help.
+- Santa got a glow-up. The reindeer has a red nose. We are not allowed to say his name.
+- Hand control now sets a height instead of a speed. Your hands can relax.
+- Added Italian brainrot. We cannot explain it. Nobody can.
+- Added a noise when Santa crashes. We will not be taking questions.
+
 ## v6.7.67
 - Added Jeff. Jeff did not consent.
 - Added music. It's Jingle Bells. It's always Jingle Bells.

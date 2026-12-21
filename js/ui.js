@@ -154,6 +154,8 @@
   music.addEventListener('input', () => S.saveSettings({ music: Number(music.value) }));
   sfx.addEventListener('input', () => S.saveSettings({ sfx: Number(sfx.value) }));
   sfx.addEventListener('change', () => audio.sfx('pickup', 4));
+  const camSens = $('#set-camsens');
+  camSens.addEventListener('input', () => S.saveSettings({ camSens: Number(camSens.value) }));
   $$('.toggle').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.key;
     S.saveSettings({ [k]: !settings[k] });
@@ -194,6 +196,7 @@
   function syncSettings() {
     music.value = settings.music;
     sfx.value = settings.sfx;
+    camSens.value = settings.camSens;
     $$('.toggle').forEach((b) => {
       const on = !!settings[b.dataset.key];
       b.classList.toggle('on', on);

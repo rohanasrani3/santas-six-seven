@@ -25,6 +25,8 @@ window.S67 = window.S67 || {};
     flashing: !reduceMotion,
     retro: false,
     muted: false,
+    camMode: 'tilt',      // 'tilt' (six-seven scale) | 'height' (raise both hands)
+    camSens: 1,           // 0.5 .. 2
   };
   const saved = store.get('settings', null);
   const settings = Object.assign({}, DEFAULTS, saved || {});

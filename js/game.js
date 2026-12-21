@@ -56,7 +56,7 @@
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
   // ---------- layout ----------
-  let W = 800, scale = 1, dpr = 1, skyGrad = null;
+  let W = 800, scale = 1, dpr = 1, skyGrad = null, stageLeft = 0, stageTop = 0;
 
   function resize() {
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -72,8 +72,10 @@
     let top = (vh - cssH) / 2;
     if (isTouch && vh - cssH > 150) top = Math.max(0, (vh - cssH - 140) / 2);
     stage.style.top = top + 'px';
+    stageLeft = (vw - cssW) / 2; stageTop = top;
     document.body.classList.toggle('small-stage', cssW < 760 || cssH < 480);
     document.body.classList.toggle('tiny-stage', cssW < 560);
+    document.body.classList.toggle('mid-stage', cssW < 1100);
     dpr = settings.retro ? 0.3 : Math.min(window.devicePixelRatio || 1, 2);
     canvas.classList.toggle('retro', !!settings.retro);
     canvas.width = Math.max(1, Math.round(cssW * dpr));
@@ -264,6 +266,7 @@
   let hearts, maxHearts, invuln, shield, magnetT, frenzyT, combo, comboT, maxCombo, aura, nearCount;
   let ev = null, nextEventAt = 30, nextPowerAt = 12, usedCam = false, camAchDone = false;
   let shake = 0, dyingT = 0, trailT = 0, deathCause = 'chimney';
+  let shades = 0, shadesDrop = 0, hurtT = 0, frenzyCapT = 0, camTargetY = null;
   let wave = false;
   let best = store.get('best', 0), bestWave = store.get('bestWave', 0);
   let deaths = store.get('deaths', 0), revealed = store.get('revealed', false);
@@ -286,6 +289,8 @@
     hearts = maxHearts = D.hearts; invuln = 0; shield = 0; magnetT = 0; frenzyT = 0;
     combo = 0; comboT = 0; maxCombo = 0; aura = 0; nearCount = 0;
     ev = null; nextEventAt = rand(26, 32); nextPowerAt = rand(9, 13); usedCam = false; camAchDone = false;
+    shades = 0; shadesDrop = 0; hurtT = 0; frenzyCapT = 0; camTargetY = null;
+    if (S.memes) S.memes.resetRun();
   }
 
   function start() {
@@ -296,7 +301,8 @@
     S.ui.showPlaying();
     elf.setMode('dock');
     elf.hide();
-    setTimeout(() => { if (state === 'playing') elf.line('start'); }, 400);
+    setTimeout(() => { if (state === 'playing') { elf.line('start'); elf.react('start'); } }, 400);
+    S.memes.ticker(false);
     rot.startRun();
     audio.setRate(1);
     audio.play('jingle');
@@ -316,6 +322,9 @@
     canvas.classList.remove('frenzy', 'silent');
     elf.setMode('big');
     S.ui.showHome();
+    S.memes.clearDeath();
+    S.memes.ticker(true);
+    setTimeout(() => elf.react('hello'), 300);
   }
 
   // ---------- HUD ----------
@@ -497,6 +506,7 @@
         if (wonThisRun || score < 67) elf.line('golden', null, { low: true });
       }
       rot.sticker('+67 AURA');
+      if (frenzyT <= 0) elf.react('golden');
       ach.unlock('golden');
     } else if (p.kind === 'power') {
       power(p);
@@ -511,8 +521,8 @@
     rot.caption(marks[combo], { gold: combo >= 20 });
     aura += combo * 10;
     if (combo >= 20) { audio.sfx('airhorn'); rot.punch(0.07); }
-    if (combo === 20) ach.unlock('combo');
-    if (combo === 13 || combo === 30) elf.line('combo', null, { low: true });
+    if (combo === 20) { ach.unlock('combo'); giveShades(); }
+    if (combo === 13 || combo === 30) { elf.line('combo', null, { low: true }); elf.react('combo'); }
   }
 
   function power(p) {
@@ -534,7 +544,11 @@
     audio.speak('six seven six seven six seven', { rate: 1.7 });
     rot.boom();
     canvas.classList.add('frenzy');
+    stage.classList.add('frenzy-border');
     emojiRain(['🪙', '💀', '🔥', '6️⃣', '7️⃣', '😭', '🗿'], 40);
+    elf.react('frenzy', 4000);
+    giveShades();
+    S.memes.spawnCameo(); setTimeout(() => S.memes.spawnCameo(), 500);
     obstacles = obstacles.filter((o) => o.x < player.x); // clear the road ahead
     ach.unlock('frenzy');
   }
@@ -542,6 +556,7 @@
     frenzyT = 0;
     audio.setRate(1);
     canvas.classList.remove('frenzy');
+    stage.classList.remove('frenzy-border');
   }
 
   function startEvent(kind) {
@@ -549,6 +564,7 @@
     rot.caption(EVENTS[kind].name, { gold: true, ms: 1800 });
     audio.sfx('whoosh');
     elf.say(elf.L.event[kind], { mood: kind === 'silent' ? 'smug' : undefined });
+    elf.react('event');
     hud.event.classList.remove('hidden');
     hud.eventName.textContent = EVENTS[kind].name;
     if (kind === 'silent') { audio.play('silent'); canvas.classList.add('silent'); }
@@ -589,6 +605,8 @@
     audio.sfx('airhorn');
     audio.duck(0.4);
     rot.caption(rot.CAP.win, { gold: true, ms: 2000 });
+    elf.react('win');
+    shades = 1; shadesDrop = 1;
   }
   function closeCard() {
     if (state !== 'card' || performance.now() - stateAt < 800) return;
@@ -601,6 +619,15 @@
     elf.say(elf.L.keepGoing);
   }
 
+  function giveShades() {
+    if (shades) return;
+    shades = 1; shadesDrop = 0;
+    audio.sfx('shades');
+    rot.caption(rot.CAP.shades, { gold: true });
+    if (Math.random() < 0.4) elf.say(elf.L.shades, { low: true });
+    elf.react('shades');
+  }
+
   function nearMiss() {
     nearCount++;
     aura += 100;
@@ -611,6 +638,8 @@
     rot.feedAttention(10);
     if (nearCount === 5) ach.unlock('near');
     if (nearCount % 4 === 2) elf.line('near', null, { low: true });
+    if (Math.random() < 0.4) elf.react('near');
+    if (Math.random() < 0.3) S.memes.bigEmoji(choice(['🤨', '😳', '🥶', '🗿']));
   }
 
   function hurt(cause, o) {
@@ -629,14 +658,20 @@
     combo = 0;
     aura -= 67;
     shake = 12;
+    hurtT = 0.9;
+    shades = 0;
     audio.sfx('hit');
+    elf.react('hit');
+    let taxed = false;
+    if (rot.on() && score > 0 && Math.random() < 0.45) { score -= 1; taxed = true; popText(player.x, player.y - 40, 'FANUM TAX -1', '#ff4d57', 20); }
+    else if (rot.on() && Math.random() < 0.35) { setTimeout(() => audio.sfx('fart'), 120); burst(player.x - 30, player.y + 10, ['💨'], 4, 120); }
     if (o && o.kind !== 'chimney') o.dead = true;
     burst(player.x + 10, player.y, ['💥', '⭐', '❄️'], 8, 230);
     if (cause === 'ground') player.vy = -560;
     if (hearts <= 0) { crash(cause); return; }
     invuln = 1.7;
     rot.punch(0.06);
-    rot.caption(rot.CAP.hit, { red: true });
+    rot.caption(taxed ? 'FANUM TAX -1 🎁' : rot.CAP.hit, { red: true });
     if (hearts === 1) elf.line('lastHeart', null, { mood: 'shock' });
     else elf.line('hit', null, { low: true });
     updateHud();
@@ -656,6 +691,9 @@
     rot.boom();
     rot.caption(rot.CAP.death, { red: true, ms: 1800 });
     if (frenzyT > 0) endFrenzy();
+    hurtT = 3;
+    S.memes.deathScreen();
+    if (rot.on() && Math.random() < 0.3) setTimeout(() => audio.sfx('fart'), 400);
     updateHud();
   }
 
@@ -669,6 +707,7 @@
     else if (score > best) { best = score; store.set('best', score); isBest = score > 0; }
     if (usedCam && t > 10) ach.unlock('camera');
     elf.setMode('big');
+    elf.react('death');
     S.ui.showOver({ score, best: wave ? bestWave : best, isBest, aura, maxCombo, nearCount, time: t, deaths });
     canvas.classList.remove('silent');
     if (elf.onStrike) elf.endStrike();
@@ -729,14 +768,32 @@
       rot.tickAttention(dt);
 
       // steering: keys win, then the camera, then gravity
-      let thrust = 0, hover = false;
+      // steering: keys win; otherwise the hands set a target height and the sleigh glides there
+      let thrust = 0;
+      camTargetY = null;
       if (keys.up && !keys.down) thrust = 1;
       else if (keys.down && !keys.up) thrust = -1;
-      else if (S.cam.active && S.cam.control != null) { thrust = S.cam.control; hover = true; usedCam = true; }
-      const ay = thrust ? -thrust * THRUST : (hover ? 0 : GRAVITY);
-      player.vy += ay * dt;
-      player.vy -= player.vy * DRAG * dt;
+      else if (S.cam.active && S.cam.target != null) { camTargetY = camY(S.cam.target); usedCam = true; }
+      if (camTargetY != null) {
+        // critically damped spring: no overshoot, no wobble
+        player.vy += clamp(48 * (camTargetY - player.y) - 13.5 * player.vy, -THRUST, THRUST) * dt;
+      } else {
+        player.vy += (thrust ? -thrust * THRUST : GRAVITY) * dt;
+        player.vy -= player.vy * DRAG * dt;
+      }
       player.y += player.vy * dt;
+      if (shadesDrop < 1) shadesDrop = Math.min(1, shadesDrop + dt * 2.5);
+      if (hurtT > 0) hurtT -= dt;
+      elf.lookAt(stageLeft + player.x * scale, stageTop + player.y * scale);
+      if (frenzyT > 0) {
+        frenzyCapT -= dt;
+        if (frenzyCapT <= 0) {
+          frenzyCapT = 0.9;
+          rot.caption(rot.CAP.frenzy, { gold: true, ms: 800 });
+          emojiRain(['💀', '🗿', '🔥', '😭', '🪙', '🦈', '🐊', '🪵'], 6);
+          if (Math.random() < 0.5) rot.punch(0.05);
+        }
+      }
       if (player.y < 34) { player.y = 34; if (player.vy < 0) player.vy = 0; }
       player.rot = clamp(player.vy / 1400, -0.3, 0.3);
       hud.camHint.classList.toggle('hidden', !(S.cam.active && S.cam.control == null));
@@ -797,12 +854,18 @@
       player.vy += 1100 * dt;
       player.y = Math.min(H - GROUND - 12, player.y + player.vy * dt);
       player.rot += 7 * dt;
-      if (dyingT > 1.1) gameOver();
+      if (dyingT > (rot.on() ? 1.8 : 1.1)) gameOver();
     }
     finish(dt, speed);
   }
+  function camY(n) {
+    const low = H - GROUND - 42, high = 70;
+    return low + (high - low) * (n + 1) / 2;
+  }
+
   function finish(dt, speed) {
     scrollX += speed * dt;
+    S.memes.update(dt, state, frenzyT > 0);
     updateSnow(dt, speed, ev && ev.kind === 'silent');
     updateParticles(dt);
     if (shake > 0) shake = Math.max(0, shake - 40 * dt);
@@ -887,6 +950,163 @@
     drawEmoji(def.icon, p.x, y, 34);
   }
 
+  // ---------- Santa, the sleigh and a reindeer (all drawn in code) ----------
+  function ell(x, y, rx, ry, r) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, r || 0, 0, Math.PI * 2); ctx.fill(); }
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+
+  function drawReindeer(x, y, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    const gal = Math.sin(t * 14);
+    ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-9, 5); ctx.lineTo(-9 - gal * 7, 17);
+    ctx.moveTo(-4, 5); ctx.lineTo(-4 + gal * 6, 17);
+    ctx.moveTo(7, 5); ctx.lineTo(7 + gal * 7, 17);
+    ctx.moveTo(11, 5); ctx.lineTo(11 - gal * 6, 17);
+    ctx.stroke();
+    ctx.fillStyle = '#8b5a2b'; ell(0, 1, 16, 8.5);
+    ctx.fillStyle = '#c99a62'; ell(1, 4, 10, 4);
+    ctx.fillStyle = '#fff'; circ(-15, -2, 2.6);
+    ctx.fillStyle = '#e0353b'; ctx.fillRect(-3, -7, 5, 15);
+    ctx.fillStyle = '#ffcf3f'; circ(-0.5, 2, 2.2);
+    ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(9, -2); ctx.lineTo(15, -11); ctx.stroke();
+    ctx.fillStyle = '#8b5a2b'; ell(19, -14, 7.5, 5.2, -0.25);
+    ctx.fillStyle = '#6b4220'; ell(13, -19, 3, 1.6, -0.6);
+    ctx.strokeStyle = '#d8c3a5'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(15, -18); ctx.lineTo(11, -28); ctx.moveTo(13, -23); ctx.lineTo(8, -25); ctx.moveTo(12, -26); ctx.lineTo(14, -31);
+    ctx.moveTo(18, -19); ctx.lineTo(19, -29); ctx.moveTo(18.5, -25); ctx.lineTo(23, -27);
+    ctx.stroke();
+    ctx.fillStyle = '#1a1a1a'; circ(20, -15.5, 1.2);
+    const glow = 0.5 + Math.sin(t * 6) * 0.25;
+    const g = ctx.createRadialGradient(26, -12, 1, 26, -12, 9);
+    g.addColorStop(0, `rgba(255,70,70,${glow})`); g.addColorStop(1, 'rgba(255,70,70,0)');
+    ctx.fillStyle = g; circ(26, -12, 9);
+    ctx.fillStyle = '#ff3b3b'; circ(26, -12, 2.8);
+    ctx.restore();
+  }
+
+  function drawSanta(x, y, t, hurt) {
+    ctx.save();
+    ctx.translate(x, y);
+    // coat
+    ctx.fillStyle = '#d62828'; ell(0, 6, 13, 15);
+    ctx.fillStyle = '#fff'; ctx.fillRect(-1.5, -6, 3, 20);
+    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-13, 9, 26, 5);
+    ctx.strokeStyle = '#ffcf3f'; ctx.lineWidth = 1.5; ctx.strokeRect(-3, 8.5, 6, 6);
+    // arm holding the reins
+    ctx.strokeStyle = '#c21f1f'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(7, 0); ctx.quadraticCurveTo(16, 6, 24, 4); ctx.stroke();
+    ctx.fillStyle = '#fff'; circ(23, 4, 3.6);
+    ctx.fillStyle = '#1a1a1a'; circ(26, 4, 3.2);
+    // head
+    ctx.fillStyle = '#f6cfae'; circ(4, -14, 9);
+    // beard + moustache
+    ctx.fillStyle = '#f4f6ff';
+    circ(-1, -8, 6.5); circ(5, -5, 7); circ(10, -9, 5.5); circ(2, -2, 5);
+    ell(9, -11.5, 5, 2.4, 0.15);
+    // face
+    ctx.fillStyle = '#f39a9a'; circ(10, -14, 2.4);
+    ctx.fillStyle = '#e88a7a'; circ(13, -13.5, 2.3);
+    if (hurt) {
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(7, -19.5); ctx.lineTo(10, -16.5); ctx.moveTo(10, -19.5); ctx.lineTo(7, -16.5); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#1a1a1a'; circ(8.5, -17.5, 1.4);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(6, -21); ctx.lineTo(11, -21.5); ctx.stroke();
+    }
+    // hat with a swinging pom-pom
+    const swing = Math.sin(t * 5) * 0.18 + clamp(player.vy / 900, -0.3, 0.3);
+    const tipX = -12 + Math.sin(swing) * 6, tipY = -34 + Math.cos(swing) * 2 + swing * 6;
+    ctx.fillStyle = '#d62828';
+    ctx.beginPath();
+    ctx.moveTo(-5, -20); ctx.quadraticCurveTo(0, -34, tipX, tipY); ctx.quadraticCurveTo(6, -30, 14, -21); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f4f6ff'; ell(4.5, -21, 11, 3.6, -0.05);
+    circ(tipX, tipY, 3.6);
+    // "deal with it" shades
+    if (shades) {
+      const dy = (1 - shadesDrop) * -40;
+      ctx.fillStyle = '#000';
+      const px = 1.6;
+      const sx = 2, sy = -20 + dy;
+      ctx.fillRect(sx, sy, px * 9, px);
+      ctx.fillRect(sx + px, sy + px, px * 3, px * 2);
+      ctx.fillRect(sx + px * 5, sy + px, px * 3, px * 2);
+      ctx.fillRect(sx - px * 2, sy, px * 2, px);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(sx + px, sy + px, px, px);
+      ctx.fillRect(sx + px * 5, sy + px, px, px);
+    }
+    ctx.restore();
+  }
+
+  function drawSleighArt(now) {
+    const t = now / 1000;
+    const bob = Math.sin(t * 6) * 1.2;
+    const hurt = hurtT > 0 || state === 'dying' || state === 'over';
+    ctx.save();
+    ctx.scale(0.86, 0.86);
+    // reins + reindeer
+    const ry = -4 + Math.sin(t * 9) * 3;
+    ctx.strokeStyle = '#6b4220'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(26, -7 + bob); ctx.quadraticCurveTo(44, 6 + bob, 60, ry - 2); ctx.stroke();
+    drawReindeer(70, ry, t);
+    // sack of presents
+    ctx.save();
+    ctx.translate(-27, -10 + bob * 0.5);
+    ctx.fillStyle = '#e0353b'; ctx.fillRect(-9, -26, 11, 10);
+    ctx.fillStyle = '#ffcf3f'; ctx.fillRect(-4.5, -26, 2, 10);
+    ctx.fillStyle = '#2e9e5b'; ctx.fillRect(1, -23, 10, 9);
+    ctx.fillStyle = '#fff'; ctx.fillRect(5, -23, 2, 9);
+    ctx.fillStyle = '#9a6a3a'; ell(0, -2, 15, 16);
+    ctx.fillStyle = '#7a4e26'; ell(-4, 0, 6, 11, 0.3);
+    ctx.fillStyle = '#5a3a1e'; ctx.fillRect(-7, -17, 14, 3.5);
+    ctx.restore();
+    // Santa sits in the sleigh
+    drawSanta(4, -13 + bob, t, hurt);
+    // sleigh body
+    const g = ctx.createLinearGradient(0, -10, 0, 22);
+    if (frenzyT > 0) { const h = (now / 4) % 360; g.addColorStop(0, `hsl(${h} 90% 60%)`); g.addColorStop(1, `hsl(${(h + 60) % 360} 90% 35%)`); }
+    else { g.addColorStop(0, '#ef3b45'); g.addColorStop(1, '#8d0b12'); }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-36, -20);
+    ctx.quadraticCurveTo(-48, -22, -45, -8);
+    ctx.lineTo(-41, 14);
+    ctx.quadraticCurveTo(-39, 21, -30, 21);
+    ctx.lineTo(28, 21);
+    ctx.quadraticCurveTo(44, 19, 43, 4);
+    ctx.quadraticCurveTo(42, -7, 33, -4);
+    ctx.quadraticCurveTo(29, 1, 20, 0);
+    ctx.lineTo(-27, 0);
+    ctx.quadraticCurveTo(-34, -3, -33, -12);
+    ctx.quadraticCurveTo(-33, -19, -36, -20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    ctx.fillRect(-40, 3, 78, 3);
+    ctx.strokeStyle = '#ffcf3f'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-36, -20); ctx.quadraticCurveTo(-33, -19, -33, -12); ctx.quadraticCurveTo(-34, -3, -27, 0);
+    ctx.lineTo(20, 0); ctx.quadraticCurveTo(29, 1, 33, -4);
+    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(-8, 11, 5, Math.PI * 0.2, Math.PI * 1.8); ctx.stroke();
+    ctx.beginPath(); ctx.arc(8, 11, 5, Math.PI * 1.2, Math.PI * 0.8); ctx.stroke();
+    ctx.fillStyle = '#ffcf3f'; circ(0, 11, 2);
+    // runners
+    ctx.strokeStyle = '#d9a520'; ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(-24, 21); ctx.lineTo(-24, 29); ctx.moveTo(16, 21); ctx.lineTo(16, 29);
+    ctx.moveTo(-46, 26); ctx.quadraticCurveTo(-46, 29, -40, 29);
+    ctx.lineTo(38, 29); ctx.quadraticCurveTo(52, 29, 52, 18); ctx.quadraticCurveTo(52, 11, 46, 13);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawPlayer(now) {
     if (state === 'home') {
       // on the home screen Santa does slow laps across the sky, past the moon
@@ -907,15 +1127,28 @@
       ctx.fillStyle = g;
       ctx.fillRect(-60, -60, 120, 120);
     }
-    drawEmoji('🛷', 0, 12, 62);
-    drawEmoji('🎅', 4, -12, 40);
+    drawSleighArt(now);
     ctx.restore();
     ctx.globalAlpha = 1;
     if (shield && state === 'playing') {
       ctx.strokeStyle = 'rgba(107,224,255,.8)';
       ctx.fillStyle = 'rgba(107,224,255,.12)';
       ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(player.x, player.y + 2, 40 + Math.sin(now * 0.008) * 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(player.x + 6, player.y - 2, 50 + Math.sin(now * 0.008) * 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    if (camTargetY != null && state === 'playing') {
+      // where the hands are asking the sleigh to go
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = '#7fffb0';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(player.x + 46, player.y); ctx.lineTo(player.x + 88, camTargetY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(player.x + 96, camTargetY, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#7fffb0';
+      ctx.beginPath(); ctx.arc(player.x + 96, camTargetY, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
     if (magnetT > 0 && state === 'playing') drawEmoji('🧲', player.x + 6, player.y - 44, 22, Math.sin(now * 0.01) * 0.3);
   }
@@ -931,6 +1164,7 @@
 
     drawBackground(now);
     if (ev && ev.kind === 'silent') { ctx.fillStyle = 'rgba(2,4,18,.35)'; ctx.fillRect(-W, -H, W * 3, H * 3); }
+    S.memes.draw(ctx);
 
     for (const o of obstacles) {
       if (o.kind === 'chimney') drawChimney(o, now);
@@ -1051,6 +1285,7 @@
     const line = elf.L.moon[Math.min(moonClicks, elf.L.moon.length - 1)];
     moonClicks++;
     elf.say(line, { force: true, mood: moonClicks >= 6 ? 'strike' : 'shock' });
+    elf.react('moon');
     if (moonClicks === 7) {
       moon67 = !moon67;
       store.set('moon67', moon67);
@@ -1063,6 +1298,7 @@
   // camera motion bonus
   S.cam.on('motion', () => {
     ach.unlock('motion');
+    elf.react('motion');
     if (state === 'playing') {
       aura += 670;
       audio.speak('six seven', { rate: 1.3 });
@@ -1091,6 +1327,8 @@
     console.log('%cYes, we know the meme is dead. We\'re giving it a Christmas funeral. 🎄', 'color:#ffcf3f;font-size:13px');
     console.log('%cpsst: try typing 6767 on the home screen. or click the moon. a lot.', 'color:#a9b4d8;font-size:11px');
   })();
+
+  S.gfx = { drawEmoji, burst, get W() { return W; } };
 
   // ---------- public API ----------
   S.game = {

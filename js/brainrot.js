@@ -19,13 +19,15 @@
 
   // ---------- captions ----------
   const CAP = {
-    golden: ['SIX 🖐️ SEVEN 🤚', '6️⃣7️⃣', '+67 AURA', 'LOCKED IN 🔒', 'GOLDEN 67 💰', 'NAH THEY GRABBED IT 💀'],
-    near: ['CLOSE ONE 😳', 'AURA +100', 'NO WAY 💀', 'INSANE DODGE', 'CLIP THAT 📸', 'WAIT WHAT'],
-    hit: ['OUCH 💀', '-67 AURA', 'EMOTIONAL DAMAGE', 'BONK', 'NOT THE CHIMNEY 😭'],
-    death: ['COOKED 💀', 'IT\'S OVER 😭', 'FOLLOW FOR PART 2', 'SKILL ISSUE', 'BRO 💀', 'WE\'LL GET EM NEXT TIME'],
-    win: ['SIX SEVEN!!!!!', '6️⃣7️⃣ ACHIEVED', 'THEY ACTUALLY DID IT'],
-    attention: ['WAIT FOR IT…', 'DON\'T SCROLL', 'STAY TUNED 📺', 'PART 1 OF 67'],
-    motion: ['THEY\'RE DOING THE MOTION 💀', '🖐️ SIX SEVEN 🤚', 'AURA +670', 'CAUGHT IN 4K'],
+    golden: ['SIX 🖐️ SEVEN 🤚', '6️⃣7️⃣', '+67 AURA', 'LOCKED IN 🔒', 'GOLDEN 67 💰', 'NAH THEY GRABBED IT 💀', 'STONKS 📈', 'SHEEESH 🥶', 'W', 'AURA FARMING 🌾', 'IT\'S GIVING 67', 'NO CAP 🧢'],
+    near: ['CLOSE ONE 😳', 'AURA +100', 'NO WAY 💀', 'INSANE DODGE', 'CLIP THAT 📸', 'WAIT WHAT', '🤨', 'MOGGED THAT CHIMNEY', 'BRO IS MEWING 🗿', 'SIGMA DODGE 🐺', 'CAUGHT IN 4K'],
+    hit: ['OUCH 💀', '-67 AURA', 'EMOTIONAL DAMAGE', 'BONK', 'NOT THE CHIMNEY 😭', 'L', 'RATIO', 'OHIO MOMENT 🌽', 'BOMBASTIC SIDE EYE 👀', 'THAT\'S CRAZY 😭', 'L BOZO', 'WHO LET ONE RIP 💨', 'SUSSY BAKA', 'CRINGE + RATIO'],
+    death: ['COOKED 💀', 'IT\'S OVER 😭', 'FOLLOW FOR PART 2', 'SKILL ISSUE', 'BRO 💀', 'WE\'LL GET EM NEXT TIME', 'L + RATIO', 'NOT THE ENDING 😭', 'OH NO… ANYWAY', 'YOU FELL OFF (LITERALLY)', 'L BOZO + RATIO 💀', 'SANTA SHARTED 💨'],
+    win: ['SIX SEVEN!!!!!', '6️⃣7️⃣ ACHIEVED', 'THEY ACTUALLY DID IT', 'GOATED 🐐', 'SIGMA SANTA 🗿'],
+    attention: ['WAIT FOR IT…', 'DON\'T SCROLL', 'STAY TUNED 📺', 'PART 1 OF 67', 'WATCH TILL THE END 😳'],
+    motion: ['THEY\'RE DOING THE MOTION 💀', '🖐️ SIX SEVEN 🤚', 'AURA +670', 'CAUGHT IN 4K', 'CERTIFIED 67 MOMENT'],
+    frenzy: ['BASS BOOSTED 🔊', '67 67 67 67', 'ITALIAN BRAINROT ARC', 'THE FRENZY HAS BEGUN', 'NO THOUGHTS JUST 67', 'SKIBIDI SLEIGH 🚽', 'OHIO SPEEDRUN 🌽', 'SIGMA SANTA 🗿', 'FANUM TAX FREE ZONE', 'RIZZMAS 🎄', 'LOBOTOMY CORE 🧠', 'TRALALERO TRALALA 🦈', 'TUNG TUNG TUNG 🪵', 'GYATT DAMN THAT\'S GOLD 😳', 'SUSSY SLEIGH 📮', 'BUSSIN FR 🔥'],
+    shades: ['DEAL WITH IT 😎', 'TOO COOL 😎', 'SUNGLASSES AT NIGHT 😎'],
   };
   let capTimer = 0;
 
@@ -91,6 +93,9 @@
     'the gold ones are a trap', 'my mum walked in during the six seven', 'let bro cook', 'who let santa have numbers',
     'this is peak computer science', 'HKU CSA we need to talk', 'part 2 when', 'the birds are unionised too',
     'i would simply not hit the chimney', 'certified 67 moment', 'jeff\'s mug says WHY and i felt that', 'brainrot but festive',
+    'the crocodile plane had me on the floor 😭', 'tung tung tung sahur jumpscare', 'santa is mewing fr', 'this is so ohio',
+    'skibidi sleigh', 'fanum taxed my presents', 'the shark in trainers is my roman empire', 'he\'s just like me fr (the elf)',
+    'erm what the sigma', 'no because why is the elf so real', 'GYATT 😳', 'santa got that dawg in him', 'who farted in the sleigh 💨', 'sussy reindeer', 'bro fell off harder than my grades', 'L bozo', 'skibidi toilet ahh game', 'this is bussin no cap', 'the reindeer is lowkey zesty', 'this game has more aura than me', 'POV: your secret santa is unhinged',
   ];
   let feedTimer = 0;
   let feedOn = false;
@@ -119,11 +124,23 @@
   // ---------- bouncing 67 (lobotomy only) ----------
   const pipCanvas = pipEl.querySelector('canvas');
   const pctx = pipCanvas.getContext('2d');
+  const pipLabel = pipEl.querySelector('span');
+  const PIP_MODES = [
+    ['dvd', 'satisfying 67 (do not look away)'],
+    ['press', 'hydraulic press vs 67'],
+    ['parkour', 'parkour gameplay (for your attention span)'],
+  ];
+  let pipMode = 0, pipModeT = 0;
   const dvd = { x: 20, y: 20, vx: 62, vy: 44, hue: 0 };
   let pipRaf = 0, pipLast = 0;
   function pipFrame(now) {
     const dt = Math.min(0.05, (now - pipLast) / 1000 || 0);
     pipLast = now;
+    pipModeT += dt;
+    if (pipModeT > 9) { pipModeT = 0; pipMode = (pipMode + 1) % PIP_MODES.length; pipLabel.textContent = PIP_MODES[pipMode][1]; }
+    const mode = PIP_MODES[pipMode][0];
+    if (mode === 'press') { drawPress(); pipRaf = requestAnimationFrame(pipFrame); return; }
+    if (mode === 'parkour') { drawParkour(dt); pipRaf = requestAnimationFrame(pipFrame); return; }
     const W = pipCanvas.width, H = pipCanvas.height, w = 56, h = 30;
     dvd.x += dvd.vx * dt; dvd.y += dvd.vy * dt;
     let hits = 0;
@@ -143,6 +160,56 @@
     pctx.lineWidth = 2;
     pctx.strokeRect(dvd.x, dvd.y, w, h);
     pipRaf = requestAnimationFrame(pipFrame);
+  }
+
+  function drawPress() {
+    const W = pipCanvas.width, H = pipCanvas.height;
+    const cyc = (pipModeT % 3) / 3; // 0..1
+    const blockH = 34, floor = H - 8;
+    let plateY, squish = 1;
+    if (cyc < 0.45) plateY = -20 + (cyc / 0.45) * (floor - blockH + 20);
+    else if (cyc < 0.7) { plateY = floor - blockH; squish = 1 - ((cyc - 0.45) / 0.25) * 0.8; plateY = floor - blockH * squish; }
+    else { squish = 0.2; plateY = floor - blockH * 0.2 - ((cyc - 0.7) / 0.3) * (floor - 10); }
+    pctx.fillStyle = '#101018'; pctx.fillRect(0, 0, W, H);
+    pctx.fillStyle = '#555'; pctx.fillRect(W / 2 - 4, 0, 8, Math.max(0, plateY));
+    pctx.fillStyle = '#9aa3b5'; pctx.fillRect(W / 2 - 40, plateY - 8, 80, 8);
+    pctx.fillStyle = '#333'; pctx.fillRect(0, floor, W, 8);
+    pctx.save();
+    pctx.translate(W / 2, floor);
+    pctx.scale(1 + (1 - squish) * 1.2, squish);
+    pctx.fillStyle = '#ffcf3f';
+    pctx.font = '900 34px system-ui, sans-serif';
+    pctx.textAlign = 'center'; pctx.textBaseline = 'bottom';
+    pctx.fillText('67', 0, 0);
+    pctx.restore();
+    if (squish < 0.25 && cyc < 0.72 && cyc > 0.69) S.audio.sfx('hit');
+  }
+
+  const runner = { x: 40, y: 0, vy: 0, scroll: 0, gaps: [] };
+  function drawParkour(dt) {
+    const W = pipCanvas.width, H = pipCanvas.height, ground = H - 22;
+    runner.scroll += 120 * dt;
+    // rooftops: repeating 70px blocks with 24px gaps
+    const period = 94, gapW = 24;
+    const inGap = (x) => ((x + runner.scroll) % period) > period - gapW;
+    if (runner.y === 0 && inGap(runner.x + 14)) runner.vy = -170;
+    runner.vy += 520 * dt;
+    runner.y = Math.min(0, runner.y + runner.vy * dt);
+    if (runner.y === 0) runner.vy = 0;
+    pctx.fillStyle = '#1b2440'; pctx.fillRect(0, 0, W, H);
+    pctx.fillStyle = '#c0392b';
+    for (let x = -(runner.scroll % period); x < W; x += period) {
+      pctx.fillRect(x, ground, period - gapW, 22);
+      pctx.fillStyle = '#7b241c'; pctx.fillRect(x, ground, period - gapW, 4); pctx.fillStyle = '#c0392b';
+    }
+    const px = runner.x, py = ground + runner.y, ph = (pipLast / 90) % (Math.PI * 2);
+    pctx.strokeStyle = '#fff'; pctx.lineWidth = 2.5; pctx.lineCap = 'round';
+    pctx.beginPath(); pctx.arc(px, py - 26, 5, 0, Math.PI * 2); pctx.stroke();
+    pctx.beginPath(); pctx.moveTo(px, py - 21); pctx.lineTo(px - 2, py - 10);
+    pctx.lineTo(px - 2 + Math.sin(ph) * 6, py); pctx.moveTo(px - 2, py - 10); pctx.lineTo(px - 2 - Math.sin(ph) * 6, py);
+    pctx.moveTo(px, py - 18); pctx.lineTo(px + Math.cos(ph) * 7, py - 12); pctx.moveTo(px, py - 18); pctx.lineTo(px - Math.cos(ph) * 7, py - 12);
+    pctx.stroke();
+    pctx.fillStyle = '#ffcf3f'; pctx.font = '900 12px system-ui'; pctx.fillText('67', px - 7, py - 34);
   }
 
   // ---------- attention span (lobotomy only) ----------

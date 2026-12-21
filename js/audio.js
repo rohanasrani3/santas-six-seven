@@ -171,7 +171,31 @@
     countdown() { tone({ type: 'square', f: 988, dur: 0.08, vol: 0.12 }); },
     near() { noise({ filter: 'bandpass', f: 800, f2: 4000, dur: 0.22, vol: 0.25, q: 3 }); tone({ type: 'square', f: 1568, t: 0.05, dur: 0.06, vol: 0.08 }); },
     moon() { tone({ type: 'sine', f: 220, f2: 440, dur: 0.3, vol: 0.2, vibrato: 8 }); },
-    bell() { noise({ filter: 'highpass', f: 7000, dur: 0.12, vol: 0.12 }); },
+    bell() { noise({ filter: 'highpass', f: 7000, dur: 0.12, vol: 0.12 }); tone({ type: 'sine', f: 2637, dur: 0.25, vol: 0.05 }); },
+    tung() {
+      // a wooden knock: a short pitched thump plus a click
+      tone({ type: 'triangle', f: 420, f2: 260, dur: 0.12, vol: 0.45 });
+      noise({ filter: 'bandpass', f: 1400, dur: 0.05, vol: 0.35, q: 6 });
+    },
+    bomb() { tone({ type: 'sine', f: 1500, f2: 380, dur: 0.55, vol: 0.06 }); },
+    error() {
+      tone({ type: 'square', f: 523, dur: 0.11, vol: 0.09 });
+      tone({ type: 'square', f: 392, t: 0.12, dur: 0.18, vol: 0.09 });
+    },
+    ding() {
+      tone({ type: 'sine', f: 1319, dur: 0.6, vol: 0.18, release: 0.5 });
+      tone({ type: 'sine', f: 1760, t: 0.08, dur: 0.6, vol: 0.12, release: 0.5 });
+    },
+    fart() {
+      // a deeply unserious noise
+      const f0 = 70 + Math.random() * 30;
+      tone({ type: 'sawtooth', f: f0, f2: f0 * 0.6, dur: 0.55, vol: 0.32, lp: 420, vibrato: 22 + Math.random() * 10, vibDepth: 18, release: 0.2 });
+      noise({ filter: 'lowpass', f: 300, dur: 0.5, vol: 0.18 });
+    },
+    shades() {
+      [392, 523, 659].forEach((f, i) => tone({ type: 'square', f, t: i * 0.07, dur: 0.1, vol: 0.08 }));
+      tone({ type: 'sawtooth', f: 98, t: 0.22, dur: 0.35, vol: 0.18, lp: 600 });
+    },
   };
 
   function sfx(name, arg) {

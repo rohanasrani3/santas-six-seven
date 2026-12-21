@@ -17,6 +17,8 @@
     <canvas id="game" aria-label="Santa's Six-Seven game area"></canvas>
 
     <!-- brainrot layer -->
+    <div id="death-meme" class="death-meme hidden" aria-hidden="true"></div>
+    <div id="memes" aria-hidden="true"></div>
     <div id="stickers" aria-hidden="true"></div>
     <div id="captions" aria-hidden="true"></div>
     <div id="feed" aria-hidden="true"></div>
@@ -58,9 +60,10 @@
     <div id="cam" class="hidden" data-status="off">
       <video id="cam-video" playsinline muted></video>
       <canvas id="cam-overlay" width="160" height="120"></canvas>
-      <div class="cam-meter"><i id="cam-meter-fill"></i></div>
+      <div class="cam-meter"><i id="cam-meter-fill"></i><b id="cam-meter-mark" class="hidden"></b></div>
       <span id="cam-status"></span>
       <button id="cam-close" type="button" aria-label="Turn camera off">✕</button>
+      <button id="cam-recenter" type="button" title="Hold your hands level and press this (or C)">⟲ level</button>
     </div>
 
     <!-- Splash -->
@@ -90,7 +93,8 @@
         <p class="small" id="home-best"></p>
         <p class="small wave-badge hidden" id="wave-badge">🤲 hand-wave mode 🤲</p>
       </div>
-      <button id="version" class="version" type="button">v6.7.0</button>
+      <button id="version" class="version" type="button">v6.7.67</button>
+      <div id="ticker" class="ticker hidden"></div>
     </section>
 
     <!-- Game over -->
@@ -161,6 +165,12 @@
               <button type="button" data-val="chill">chill ❤️×5</button><button type="button" data-val="normal">normal ❤️×3</button><button type="button" data-val="sweaty">sweaty ❤️×1</button>
             </div>
           </div>
+          <div class="setting"><span>📷 Hand steering</span>
+            <div class="seg" data-key="camMode">
+              <button type="button" data-val="tilt">tilt (6-7 scale)</button><button type="button" data-val="height">raise hands</button>
+            </div>
+          </div>
+          <div class="setting"><label for="set-camsens">📷 Hand sensitivity</label><input id="set-camsens" type="range" min="0.5" max="2" step="0.1"></div>
           <div class="setting"><span>⚡ Flashing &amp; zoom effects</span><button class="toggle" data-key="flashing" type="button"></button></div>
           <div class="setting" id="retro-row"><span>🕹️ Retro mode</span><button class="toggle" data-key="retro" type="button"></button></div>
           <div class="setting"><span>🗑️ Progress</span><button id="btn-reset" class="btn small-btn" type="button">Reset everything</button></div>
@@ -171,7 +181,7 @@
           <div class="how">
             <p><span class="keycap">6</span> up &nbsp; <span class="keycap">7</span> down &nbsp; <span class="keycap">P</span> pause &nbsp; <span class="keycap">M</span> mute</p>
             <p>On a phone, hold the big <b>6</b> and <b>7</b> buttons.</p>
-            <p><b>📷 Hand control:</b> hold both palms up in front of the camera, like you're weighing two things. <b>Left hand higher</b> = up, <b>right hand higher</b> = down, level = hover. One raised hand works too. Do the actual six-seven motion for a bonus. Video never leaves your device.</p>
+            <p><b>📷 Hand control:</b> hold both palms up, like you're weighing two things. Your hands set a <b>height</b>: left hand higher = the sleigh flies higher, right hand higher = lower, level = cruise in the middle. Hold still and the sleigh stays put. If "level" feels off, hold your hands level and press <span class="keycap">C</span> (or ⟲ level). Prefer simply raising both hands? Switch "Hand steering" in Settings. Do the actual six-seven motion for a bonus. Video never leaves your device.</p>
             <ul class="legend">
               <li>🎁 present: +1, chain them for combos (x2 at 7, x3 at 20)</li>
               <li><b class="gold">67</b> golden: +6 or +7, and a voice you can't stop</li>
@@ -217,6 +227,7 @@
   <script src="js/elf.js"></script>
   <script src="js/brainrot.js"></script>
   <script src="js/camera.js"></script>
+  <script src="js/memes.js"></script>
   <script src="js/game.js"></script>
   <script src="js/ui.js"></script>
 </body>
