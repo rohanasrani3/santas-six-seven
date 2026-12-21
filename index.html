@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Santa's Six-Seven</title>
+  <meta name="description" content="A Christmas game about two numbers. Steer with 6 and 7.">
+  <meta name="theme-color" content="#0b1530">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛷</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" aria-label="Santa's Six-Seven game area"></canvas>
+
+    <div id="hud" aria-live="off">
+      <div id="score">🎁 <span id="score-num">0</span></div>
+      <div id="best-line">best <span id="best-num">0</span></div>
+    </div>
+
+    <div id="narrator" aria-live="polite">
+      <div id="elf" title="the narrator. very tired.">🧝</div>
+      <div id="bubble" class="off"></div>
+    </div>
+
+    <button id="mute" type="button" aria-label="Toggle sound">🔊</button>
+
+    <!-- Title -->
+    <section id="title" class="overlay">
+      <h1>Santa's<br>Six-Seven</h1>
+      <p class="sub">a Christmas game about two numbers</p>
+      <div class="keys">
+        <span class="keycap">6</span><span class="keylabel">up</span>
+        <span class="keycap">7</span><span class="keylabel">down</span>
+      </div>
+      <p class="cta desktop-only">press <b>6</b> or <b>7</b> to start</p>
+      <p class="cta touch-only">tap to start</p>
+      <p class="small">collect 🎁 · grab the golden <b class="gold">67</b> · avoid chimneys</p>
+      <p class="small" id="title-best"></p>
+      <p class="small wave-badge hidden" id="wave-badge">🤲 hand-wave mode 🤲</p>
+    </section>
+
+    <!-- Game over -->
+    <section id="gameover" class="overlay hidden">
+      <h2>The sleigh has fallen.</h2>
+      <p class="big"><span id="go-score">0</span></p>
+      <p class="small" id="go-best"></p>
+      <p class="cta desktop-only">press <b>6</b> or <b>7</b> to try again</p>
+      <p class="cta touch-only">tap to try again</p>
+    </section>
+
+    <!-- Paused -->
+    <section id="paused" class="overlay hidden">
+      <h2>Paused</h2>
+      <p class="cta desktop-only">press <b>6</b> or <b>7</b> to continue</p>
+      <p class="cta touch-only">tap to continue</p>
+    </section>
+
+    <!-- Fake win + Christmas card -->
+    <section id="card-wrap" class="overlay hidden">
+      <p class="youwin">YOU WIN</p>
+      <article id="card">
+        <p class="card-to">Ege.</p>
+        <p>You could have wished for anything.<br>A raytracer. A Discord bot. A tiny OS.</p>
+        <p>You wrote "six seven."</p>
+        <p>So here's a whole game about it.<br>Now please, as the year ends, leave this meme in 2026 where it belongs.</p>
+        <p>Merry Christmas, and have a great break.</p>
+        <p class="card-from">your Secret Santa</p>
+      </article>
+      <button id="keep-going" type="button">keep going →</button>
+    </section>
+  </div>
+
+  <div id="touch">
+    <button id="btn6" class="tbtn" type="button" aria-label="Up (6)">6<small>↑</small></button>
+    <button id="btn7" class="tbtn" type="button" aria-label="Down (7)">7<small>↓</small></button>
+  </div>
+
+  <script src="narrator.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
