@@ -6,6 +6,7 @@ All notable changes to Santa's Six-Seven. All of them were notable. That was the
 - Made the game a bit harder. Santa flies faster, the chimneys stand closer together, and the birds turn up earlier.
 - Chill mode now has 4 hearts. The fifth one is in a better place.
 - Jeff was not consulted.
+- Added a Watch Trailer button. Jeff is in the trailer. Jeff was not paid for the trailer.
 
 ## v6.7.67.1
 - Jeff now has arms. He mostly uses them to facepalm.

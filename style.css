@@ -132,6 +132,13 @@ h2 { font-size: clamp(30px, 6.5vmin, 54px); }
 .home-menu .btn { width: 100%; }
 .home-menu .btn-row { width: 100%; flex-wrap: nowrap; }
 .home-menu .btn-row .btn { width: auto; flex: 1; padding-left: 8px; padding-right: 8px; }
+/* the trailer button gets its own line, except on short screens where it joins the row */
+.home-menu .btn-row { flex-wrap: wrap; }
+.home-menu .btn-row #btn-trailer { flex: 1 1 100%; }
+@container (max-height: 500px) {
+  .home-menu .btn-row #btn-trailer { flex: 1 1 0; }
+  #btn-trailer .long { display: none; }
+}
 #btn-play { font-size: clamp(18px, 3.2vmin, 24px); padding: 14px; }
 #home-title { cursor: pointer; }
 #home-title.wobble { animation: wobble .5s ease; }
@@ -274,6 +281,9 @@ body:not([data-brainrot="off"]) .part2 { display: block; }
 /* modal */
 #modal { background: rgba(2, 5, 16, .6); z-index: 30; }
 .modal-panel { width: min(560px, 94%); text-align: left; }
+.modal-panel.wide { width: min(980px, 94%); }
+#trailer-video { display: block; width: 100%; max-height: 62cqh; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.trailer-note { margin: 10px 0 0; text-align: center; opacity: .75; }
 .modal-panel h2 { margin-bottom: 14px; }
 .close { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; font-size: 15px; }
 .setting {

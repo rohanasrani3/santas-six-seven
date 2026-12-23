@@ -86,6 +86,7 @@
         <button id="btn-play" class="btn primary" type="button">▶ PLAY <small>(or press 6 / 7)</small></button>
         <button id="btn-cam" class="btn" type="button">📷 Hand control: <b>OFF</b></button>
         <div class="btn-row">
+          <button id="btn-trailer" class="btn" type="button">🎬 <span class="long">Watch </span>Trailer</button>
           <button id="btn-settings" class="btn" type="button">⚙️ Settings</button>
           <button id="btn-ach" class="btn" type="button">🏆 <span id="ach-count">0/0</span></button>
           <button id="btn-how" class="btn" type="button">❓ How</button>
@@ -227,6 +228,12 @@
         <div class="modal-page" data-page="ach">
           <h2>Achievements</h2>
           <div id="ach-grid" class="ach-grid"></div>
+        </div>
+
+        <div class="modal-page" data-page="trailer">
+          <h2>🎬 The trailer</h2>
+          <video id="trailer-video" src="media/trailer.mp4" poster="media/trailer-poster.jpg" controls playsinline preload="none"></video>
+          <p class="small trailer-note">2:02 · sound on · contains the motion</p>
         </div>
 
         <div class="modal-page" data-page="patch">

@@ -97,6 +97,7 @@
       chill: 'Chill difficulty. Five hearts. No shame. Some shame.',
       sweaty: 'Sweaty mode. One heart. You must really like chimneys.',
     },
+    trailer: 'Oh good. A trailer. For the game you are already playing. I\'m in it. I wasn\'t paid for that either.',
     patch: 'You read the patch notes. Nobody reads the patch notes. I don\'t know how to feel.',
     attention: 'Your attention span hit zero. I\'ve been told to do something about it. Here. Booms.',
     pause: ['Paused. I\'ll just stand here, then.', 'Take your time. I\'ve got nowhere to be. Ever.'],

@@ -142,14 +142,26 @@
     if (page === 'settings') syncSettings();
     if (page === 'ach') buildAch();
     if (page === 'patch') { ach.unlock('patch'); elf.say(elf.L.patch, { force: true, mood: 'shock' }); }
+    $('.modal-panel').classList.toggle('wide', page === 'trailer');
+    if (page === 'trailer') {
+      const v = $('#trailer-video');
+      v.muted = !!S.settings.muted;
+      audio.duck(0);
+      elf.say(elf.L.trailer, { force: true, mood: 'tired' });
+      const p = v.play(); if (p && p.catch) p.catch(() => { /* the controls are right there */ });
+    }
   }
-  function closeModal() { currentModal = null; hide(el.modal); }
+  function closeModal() {
+    if (currentModal === 'trailer') { $('#trailer-video').pause(); audio.duck(1); }
+    currentModal = null; hide(el.modal);
+  }
   $('#modal-close').addEventListener('click', closeModal);
   el.modal.addEventListener('pointerdown', (e) => { if (e.target === el.modal) closeModal(); });
   window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && currentModal) { e.stopImmediatePropagation(); closeModal(); } }, true);
   $('#btn-settings').addEventListener('click', () => openModal('settings'));
   $('#btn-pause-settings').addEventListener('click', () => openModal('settings'));
   $('#btn-how').addEventListener('click', () => openModal('how'));
+  $('#btn-trailer').addEventListener('click', () => openModal('trailer'));
   $('#btn-ach').addEventListener('click', () => openModal('ach'));
   $('#version').addEventListener('click', () => openModal('patch'));
 
